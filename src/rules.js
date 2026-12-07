@@ -6,6 +6,7 @@ const usd = (x) => {
   if (a >= 1e9) return `$${(x / 1e9).toFixed(2)}B`;
   if (a >= 1e6) return `$${(x / 1e6).toFixed(2)}M`;
   if (a >= 1e3) return `$${(x / 1e3).toFixed(1)}K`;
+  if (a > 0 && a < 0.01) return `$${x.toPrecision(3)}`;
   return `$${x.toFixed(2)}`;
 };
 export const fmt = { pct, usd };

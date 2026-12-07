@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gecko Sentinel · Solana token watch agent</title>
+<link rel="icon" href="/logo.svg" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="/logo.svg" alt="" class="logo" />
+    <div>
+      <h1>Gecko Sentinel</h1>
+      <p class="tag">AI agent that watches your Solana tokens with CoinGecko onchain data</p>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main>
+  <section class="panel controls">
+    <div class="field grow">
+      <label for="wallet">Solana wallet (read-only)</label>
+      <div class="row">
+        <input id="wallet" placeholder="Paste a Solana address, e.g. 8Q5F…CkhUe" spellcheck="false" autocomplete="off" />
+        <button id="phantom" class="ghost" title="Reads your public address only. No signing.">Use Phantom</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="watch">Watchlist (symbols or mints)</label>
+      <input id="watch" value="JUP, BONK, WIF" spellcheck="false" />
+    </div>
+    <div class="field actions">
+      <button id="scan" class="primary">Run agent scan</button>
+      <label class="toggle"><input type="checkbox" id="auto" /> Auto-watch every 5 min</label>
+    </div>
+    <div class="progress hidden" id="progress"><div class="bar" id="bar"></div><span id="pmsg"></span></div>
+  </section>
+
+  <section id="empty" class="panel empty">
+    <h2>How the agent works</h2>
+    <ol class="flow">
+      <li><b>Solana</b><span>Reads your SPL + Token-2022 balances over RPC</span></li>
+      <li><b>CoinGecko</b><span>Prices, liquidity, pools, OHLCV, trades, security and holders per token</span></li>
+      <li><b>Rules</b><span>Price moves, volume spikes, liquidity drops, new pools, risk flags</span></li>
+      <li><b>Agent</b><span>Writes a plain-language summary and an alert feed</span></li>
+    </ol>
+  </section>
+
+  <section id="out" class="hidden">
+    <div class="panel summary">
+      <div class="summary-head">
+        <h2 id="headline"></h2>
+        <span class="engine" id="engine"></span>
+      </div>
+      <ul id="sumtext"></ul>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel feed">
+        <div class="panel-head"><h3>Alert feed</h3><span class="muted" id="feedcount"></span></div>
+        <div id="alerts"></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><h3>CoinGecko endpoints used this scan</h3><span class="muted" id="mode"></span></div>
+        <table class="src"><thead><tr><th>Tag</th><th>Endpoint</th><th>Calls</th><th>Powers</th></tr></thead><tbody id="usage"></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Solana integration</h3><span class="muted">read-only</span></div>
+        <div id="solana"></div>
+      </div>
+    </div>
+  </section>
+  <footer>Data: CoinGecko API · Solana RPC. Informational alerts only, not financial advice.</footer>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

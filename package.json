@@ -1,0 +1,19 @@
+{
+  "name": "longtail-solana-token-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI agent that watches a Solana wallet's tokens with CoinGecko onchain data and writes alerts + summaries.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "first-call": "node scripts/first-api-call.js",
+    "scan": "node scripts/cli-scan.js",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

@@ -48,7 +48,7 @@ export const config = {
   solanaRpc: env('SOLANA_RPC_URL', 'https://api.mainnet-beta.solana.com'),
   watchlist: env('WATCHLIST', 'JUP,BONK,WIF').split(',').map((s) => s.trim()).filter(Boolean),
   demoWallet: env('DEMO_WALLET', 'HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj').trim(),
-  minPositionUsd: num('MIN_POSITION_USD', 1),
+  minPositionUsd: num('MIN_POSITION_USD', 0.1),
   maxWalletTokens: num('MAX_WALLET_TOKENS', 8),
   whaleTradeUsd: num('WHALE_TRADE_USD', 5000),
   llm: {

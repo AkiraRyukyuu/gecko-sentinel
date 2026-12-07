@@ -2,9 +2,10 @@
 //   node scripts/screenshots.js <wallet> [watchlist]
 // Requires the server running (npm start). No API keys are ever rendered by the UI.
 import { chromium } from 'playwright-core';
+import { publicStatus } from '../src/config.js';
 import fs from 'node:fs';
 
-const wallet = process.argv[2] || '';
+const wallet = process.argv[2] || publicStatus().demoWallet;
 const watch = process.argv[3] || 'JUP,BONK,WIF';
 const base = process.env.APP_URL || 'http://localhost:8787';
 const out = new URL('../screenshots/', import.meta.url).pathname;
@@ -18,7 +19,7 @@ await page.fill('#wallet', wallet);
 await page.fill('#watch', watch);
 await page.screenshot({ path: `${out}01-start.png` });
 await page.click('#scan');
-await page.waitForTimeout(9000);
+await page.waitForTimeout(Number(process.env.WORKING_SHOT_DELAY_MS || 1200));
 await page.screenshot({ path: `${out}02-agent-working.png` });
 await page.waitForSelector('#out:not(.hidden)', { timeout: 280_000 });
 await page.waitForTimeout(1500);

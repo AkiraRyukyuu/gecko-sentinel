@@ -3,7 +3,7 @@
 import { config } from './config.js';
 
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PQnBqCXEpPxuEb';
+export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 export const WSOL = 'So11111111111111111111111111111111111111112';
 
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;

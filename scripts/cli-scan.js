@@ -1,8 +1,9 @@
-// Usage: node scripts/cli-scan.js <walletAddress> [JUP,BONK,WIF]
+// Usage: node scripts/cli-scan.js [walletAddress] [JUP,BONK,WIF]  (defaults to DEMO_WALLET)
 import { runScan } from '../src/agent.js';
-import { publicStatus } from '../src/config.js';
 
-const [wallet, watch] = process.argv.slice(2);
+const { publicStatus } = await import('../src/config.js');
+const [arg, watch] = process.argv.slice(2);
+const wallet = arg || publicStatus().demoWallet;
 console.log('Mode:', publicStatus());
 const r = await runScan({ wallet, watchlist: watch ? watch.split(',') : undefined }, (p) => console.log(`[${p.pct}%] ${p.msg}`));
 console.log('\nSUMMARY:', r.summary.label, '\n ', r.summary.headline, '\n ', r.summary.text);

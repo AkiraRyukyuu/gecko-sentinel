@@ -78,7 +78,7 @@ export async function runScan({ wallet, watchlist }, progress = () => {}) {
     tokens.push({ mint: h.mint, amount: h.amount, valueUsd: value, inWallet: true, program: h.program, native: !!h.native, sortValue: reserve < 1000 ? value / 1e6 : value });
   }
   tokens.sort((a, b) => b.sortValue - a.sortValue);
-  const unpriced = walletMints.filter((h) => !tokenData.get(h.mint)).length;
+  const unpriced = walletMints.filter((h) => !tokenData.get(h.mint) && !tokens.some((t) => t.mint === h.mint)).length;
   const dust = walletMints.length - unpriced - tokens.length;
   const selected = tokens.slice(0, config.maxWalletTokens);
   for (const w of watch) {
@@ -241,6 +241,8 @@ export async function runScan({ wallet, watchlist }, progress = () => {}) {
     wallet: walletData ? walletData.owner : null,
     totalUsd: selected.filter((t) => t.inWallet).reduce((s, t) => s + t.valueUsd, 0),
     illiquid: selected.filter((t) => t.illiquid).length,
+    solBalance: walletData?.solBalance ?? 0,
+    walletSolUsd: walletData ? walletData.solBalance * (Number(tokenData.get(WSOL)?.attributes?.price_usd) || 0) : 0,
     positions: selected.filter((t) => t.inWallet).length,
     walletTokenAccounts: walletData?.tokenAccounts ?? 0,
     walletMints: walletMints.length,

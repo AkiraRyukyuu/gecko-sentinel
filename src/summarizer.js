@@ -18,10 +18,11 @@ export function templateSummary({ portfolio, tokens, alerts }) {
     let weighted = null;
     const w = held.filter((t) => t.d.chg24h && t.valueUsd);
     if (w.length) weighted = w.reduce((s, t) => s + t.d.chg24h.v * t.valueUsd, 0) / w.reduce((s, t) => s + t.valueUsd, 0);
-    lines.push(`Your wallet holds ${usd(portfolio.totalUsd)} across ${held.length} tracked token${held.length === 1 ? '' : 's'}${weighted !== null ? `, ${weighted >= 0 ? 'up' : 'down'} ${pct(weighted).replace(/^[+-]/, '')} over 24h (value-weighted)` : ''}.`);
+    if (held.length) lines.push(`Your wallet holds ${usd(portfolio.totalUsd)} across ${held.length} tracked token${held.length === 1 ? '' : 's'}${weighted !== null ? `, ${weighted >= 0 ? 'up' : 'down'} ${pct(weighted).replace(/^[+-]/, '')} over 24h (value-weighted)` : ''}.`);
     if (movers.length) lines.push(`Biggest 24h mover: ${movers[0].symbol} at ${pct(movers[0].d.chg24h.v)}${movers[1] ? `, then ${movers[1].symbol} at ${pct(movers[1].d.chg24h.v)}` : ''}.`);
     const skipped = portfolio.unpriced + portfolio.dust + portfolio.hiddenSmall;
-    if (skipped) lines.push(`${skipped} other token account${skipped === 1 ? '' : 's'} skipped (no DEX price on CoinGecko, dust under $${config.minPositionUsd}, or below the top ${config.maxWalletTokens}).`);
+    if (!held.length) lines.push(skipped ? `Your wallet has about ${usd(portfolio.walletSolUsd ?? 0)} in SOL and no other tokens above the $${config.minPositionUsd} threshold, so the cards below come from your watchlist.` : 'Your wallet holds no SOL or SPL tokens right now, so the cards below come from your watchlist.');
+    if (skipped && held.length) lines.push(`${skipped} other token account${skipped === 1 ? '' : 's'} skipped (no DEX price on CoinGecko, dust under $${config.minPositionUsd}, or below the top ${config.maxWalletTokens}).`);
   }
   if (watch.length) {
     lines.push(`Watchlist: ${watch.map((t) => `${t.symbol} ${usd(t.d.price?.v)}${t.d.chg24h ? ` (${pct(t.d.chg24h.v)} 24h)` : ''}`).join(', ')}.`);

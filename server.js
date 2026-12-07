@@ -23,7 +23,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/docs') return send(res, 200, { url: endpointDocs(url.searchParams.get('e')) });
     if (url.pathname === '/api/scan' && req.method === 'POST') {
       const b = await body(req);
-      const wallet = (b.wallet || '').trim();
+      const wallet = (b.wallet ?? '').trim();
       if (wallet && !isSolanaAddress(wallet)) return send(res, 400, { error: 'That is not a valid Solana address.' });
       const watchlist = Array.isArray(b.watchlist) ? b.watchlist.slice(0, 12) : undefined;
       const id = crypto.randomUUID();

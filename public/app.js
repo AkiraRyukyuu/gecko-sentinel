@@ -158,4 +158,4 @@ $('#phantom').addEventListener('click', async () => {
   $('#wallet').value = r.publicKey.toString();
 });
 const params = new URLSearchParams(location.search);
-status().then((s) => { window.__mode = s.cgMode; if (params.get('wallet')) $('#wallet').value = params.get('wallet'); if (params.get('watch')) $('#watch').value = params.get('watch'); if (params.get('autorun')) scan(); });
+status().then((s) => { window.__mode = s.cgMode; $('#wallet').value = params.get('wallet') ?? s.demoWallet ?? ''; if (params.get('watch')) $('#watch').value = params.get('watch'); if (params.get('autorun')) scan(); });

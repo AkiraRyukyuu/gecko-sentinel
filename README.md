@@ -64,7 +64,7 @@ npm run first-call                      # regenerates docs/first-api-call.md
 npm install && npm run screenshots -- <wallet>   # headless Chrome screenshots -> screenshots/
 ```
 
-Open `http://localhost:8787/?wallet=<address>&autorun=1` to scan straight away.
+Open `http://localhost:8787/?autorun=1` to scan the default demo wallet straight away (`?wallet=<address>` overrides it). Default demo wallet: `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` (public address, pre-filled in the UI; change via `DEMO_WALLET`).
 
 ### API modes
 

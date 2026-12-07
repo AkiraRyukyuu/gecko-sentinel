@@ -77,8 +77,20 @@
         <div id="solana"></div>
       </div>
     </div>
+
+    <div class="panel snap">
+      <div class="panel-head"><h3>Sign alert snapshot · Solana devnet</h3><span class="muted">devnet only</span></div>
+      <div class="snap-row">
+        <div class="snap-info">
+          <div>Writes a short hash of this scan's alert set into a Solana devnet transaction with the Memo program, signed in Phantom. Anyone can later recompute the hash and check the alerts weren't changed.</div>
+          <div class="snap-memo"><span class="muted">Memo</span> <code id="snap-memo">run a scan first</code> <span class="muted" id="snap-count"></span></div>
+        </div>
+        <button id="snap-btn" class="sol" disabled>Sign snapshot on devnet</button>
+      </div>
+      <div class="snap-status" id="snap-status"></div>
+    </div>
   </section>
-  <footer>Data: CoinGecko API · Solana RPC. Informational alerts only, not financial advice.</footer>
+  <footer>Data by Coingecko API · Solana RPC. Informational alerts only, not financial advice.</footer>
 </main>
 <script src="/app.js" type="module"></script>
 </body>

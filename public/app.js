@@ -1,3 +1,4 @@
+import { initSnapshot, prepareSnapshot } from './snapshot.js';
 const $ = (s) => document.querySelector(s);
 const TAGS = {
   '/onchain/networks/{network}/tokens/multi/{addresses}': { tag: 'tokens/multi', powers: 'Price, FDV, market cap, 24h volume, total liquidity, top pool, 24h buys/sells' },
@@ -140,7 +141,7 @@ async function scan() {
       const s = await fetch(`/api/scan/${j.id}`).then((x) => x.json());
       $('#bar').style.width = `${s.progress.pct}%`;
       $('#pmsg').textContent = s.progress.msg;
-      if (s.status === 'done') { render(s.result); window.__last = s.result; break; }
+      if (s.status === 'done') { render(s.result); window.__last = s.result; prepareSnapshot(s.result); break; }
       if (s.status === 'error') throw new Error(s.error);
     }
     setTimeout(() => $('#progress').classList.add('hidden'), 600);
@@ -158,4 +159,5 @@ $('#phantom').addEventListener('click', async () => {
   $('#wallet').value = r.publicKey.toString();
 });
 const params = new URLSearchParams(location.search);
+initSnapshot();
 status().then((s) => { window.__mode = s.cgMode; $('#wallet').value = params.get('wallet') ?? s.demoWallet ?? ''; if (params.get('watch')) $('#watch').value = params.get('watch'); if (params.get('autorun')) scan(); });

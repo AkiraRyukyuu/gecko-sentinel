@@ -1,4 +1,4 @@
-# Gecko Sentinel (working name)
+# Gecko Sentinel
 
 An AI agent that watches the tokens in your Solana wallet and tells you, in plain language, what changed and what needs attention. Built for the CoinGecko x Superteam **Long Tail** hackathon, **AI Agents** track ("learn from CoinGecko data, execute on Solana").
 
@@ -18,7 +18,10 @@ Gecko Sentinel does that check for you: paste (or connect) a wallet, and the age
 4. **Agent summary**: a rule-based template summarizer writes the summary (clearly labeled in the UI). Set `OPENAI_API_KEY` to switch on an LLM rewrite of the same facts; any LLM error falls back to the template.
 5. **Alert feed**: persisted in `data/alerts.json`, deduplicated per alert type, token and hour. Optional Telegram push (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`). Auto-watch re-runs the scan every 5 minutes while the page is open.
 
-## CoinGecko endpoints used
+## How Coingecko API is used
+
+CoinGecko data is the core of the product: every price, liquidity, volume, security and holder figure on the dashboard, and every alert, comes from a CoinGecko endpoint, and the UI tags each number with the endpoint behind it.
+
 
 | Tag in UI | Endpoint | What it powers |
 |---|---|---|
@@ -76,12 +79,25 @@ Open `http://localhost:8787/?autorun=1` to scan the default demo wallet straight
 
 The key is only read from the environment, sent as a header, and never logged, returned by the API, or rendered. A built-in rate limiter (24 rpm keyless, 28 demo, 250 pro) and a short response cache keep scans inside plan limits. Keyless mode runs the deep pass on 6 tokens; Pro runs 12 (`DEEP_TOKENS`).
 
-## Solana integration
+## How Solana is used
 
-- Read-only wallet ingestion over Solana JSON-RPC, both token programs, configurable `SOLANA_RPC_URL`.
-- Position-aware alerts: exit-risk uses your actual balance vs. the token's onchain liquidity.
-- Phantom connect (public key only).
-- Planned: "sign alert snapshot" memo on devnet via Phantom (hash of the alert set written with the Memo program) so an alert report is verifiable onchain.
+- **Read wallet holdings (mainnet, read-only)**: reads the wallet's SOL balance and every SPL Token and Token-2022 account via JSON-RPC (`getBalance`, `getTokenAccountsByOwner` for both programs, `getSlot`). Phantom "connect" only reads the public key; nothing is signed.
+- **Position-aware alerts**: exit-risk compares your actual on-chain balance with the token's DEX liquidity from CoinGecko.
+- **Sign alert snapshot (devnet, implemented)**: after a scan, the "Sign snapshot on devnet" button builds a legacy Solana transaction with one instruction to the Memo program (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`). The memo is `gecko-sentinel:v1:<first 16 hex chars of SHA-256>` over a canonical string of the scan's alert set (sorted `type|mint|severity|title` lines plus the wallet address). Phantom signs it; the app then broadcasts it itself to `https://api.devnet.solana.com` and shows the signature with a Solana Explorer devnet link. Anyone can recompute the hash from the alerts and compare it with the on-chain memo.
+  - Devnet only by design: the RPC and explorer link are hard-coded to devnet, and because the app broadcasts itself, Phantom's own network setting cannot send it to mainnet. The blockhash is a devnet blockhash, which mainnet would reject anyway.
+  - No private keys anywhere: signing happens inside Phantom. The transaction is built in the browser with a small dependency-free serializer (`public/solana-tx.js`), no CDN and no npm runtime packages.
+  - Tested headlessly: the serialized transaction from `public/solana-tx.js` is byte-identical to the same memo transaction built with `@solana/web3.js` 1.99 (dev-only comparison, not a dependency). `node scripts/devnet-memo-test.js` builds it with a throwaway in-memory keypair (never saved) and simulates it on devnet; devnet parsed it and checked the signature, and only rejected it with `InvalidAccountForFee` because the public devnet airdrop faucet is closed, so no on-chain devnet transaction has been sent yet.
+
+### Try the devnet snapshot in Phantom
+
+1. Install the Phantom browser extension if needed.
+2. In Phantom open Settings → Developer Settings → turn on **Testnet Mode**, then pick **Solana Devnet**.
+3. Get free devnet SOL: copy your address and use https://faucet.solana.com (select Devnet). The in-app RPC airdrop is currently closed.
+4. Open http://localhost:8787, run a scan, then scroll to **Sign alert snapshot · Solana devnet** and click **Sign snapshot on devnet**.
+5. Approve in Phantom. The app sends the signed transaction to devnet and shows the signature plus a Solana Explorer (devnet) link, where the memo `gecko-sentinel:v1:…` appears in the instruction data / logs.
+- **Planned**: let a viewer paste a transaction signature and re-verify the alert hash automatically.
+
+**Attribution**: market and onchain data is provided by CoinGecko API. The app footer and post images carry "Data by Coingecko API".
 
 ## Project layout
 
@@ -94,7 +110,7 @@ src/agent.js         the scan pipeline
 src/rules.js         alert rules
 src/summarizer.js    template summarizer + optional LLM hook
 src/notify.js        optional Telegram push
-public/              UI (vanilla JS, dark theme)
+public/              UI (vanilla JS, dark theme) + devnet memo tx builder (solana-tx.js, snapshot.js)
 scripts/             CLI scan, first API call, screenshots
 docs/                first-api-call.md
 ```

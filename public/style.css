@@ -75,3 +75,15 @@ table.src a{color:var(--blue);text-decoration:none}
 .sol code{font:12px ui-monospace,Menlo,monospace}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 8px}
 @media (max-width:1100px){.grid,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:1fr 1fr}}
+
+.snap{margin-top:16px}
+.snap-row{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.snap-info{flex:1;min-width:320px;color:#b8c3d1;font-size:13px}
+.snap-memo{margin-top:8px;font-size:13px}
+.snap-memo code,.snap-status code{font:12.5px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#cfe;word-break:break-all}
+button.sol{background:linear-gradient(90deg,#9945ff,#14f195);color:#05070b;font-weight:700;border:0}
+button.sol:disabled{opacity:.45;cursor:not-allowed}
+.snap-status{margin-top:10px;font-size:13px;color:#cfd8e3}
+.snap-status:empty{display:none}
+.snap-status.ok{color:#8bf27c}.snap-status.err{color:#ff8a95}
+.snap-status a{color:#7cc4ff}

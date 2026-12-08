@@ -31,6 +31,12 @@ class Limiter {
 const limiter = new Limiter(config.cg.rpm);
 const cache = new Map();
 export const callLog = []; // { endpoint, ok, status, ms, at, cached }
+// Append and keep the log bounded (long-running public server). Entries before `from` are safe to drop
+// only if no scan is using them; scans read callLog.slice(logStart), so trim from the front sparingly.
+function logCall(entry) {
+  callLog.push(entry);
+  if (callLog.length > 50_000) callLog.splice(0, 25_000);
+}
 
 function buildUrl(kind, path, params) {
   let base;
@@ -57,7 +63,7 @@ export async function cgGet(kind, template, path, params = {}, { ttlMs = 60_000 
   const ck = url.toString();
   const hit = cache.get(ck);
   if (hit && Date.now() - hit.at < ttlMs) {
-    callLog.push({ endpoint: template, ok: true, status: 200, ms: 0, at: Date.now(), cached: true });
+    logCall({ endpoint: template, ok: true, status: 200, ms: 0, at: Date.now(), cached: true });
     return hit.data;
   }
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -67,11 +73,11 @@ export async function cgGet(kind, template, path, params = {}, { ttlMs = 60_000 
     try {
       res = await fetch(url, { headers: headers(), signal: AbortSignal.timeout(20_000) });
     } catch (e) {
-      callLog.push({ endpoint: template, ok: false, status: 0, ms: Date.now() - t0, at: Date.now() });
+      logCall({ endpoint: template, ok: false, status: 0, ms: Date.now() - t0, at: Date.now() });
       if (attempt === 2) throw new Error(`CoinGecko ${template}: network error`);
       continue;
     }
-    callLog.push({ endpoint: template, ok: res.ok, status: res.status, ms: Date.now() - t0, at: Date.now() });
+    logCall({ endpoint: template, ok: res.ok, status: res.status, ms: Date.now() - t0, at: Date.now() });
     if (res.status === 429) { await new Promise((r) => setTimeout(r, 4000 * (attempt + 1))); continue; }
     if (res.status === 404) return null; // token/pool not indexed
     if (!res.ok) {

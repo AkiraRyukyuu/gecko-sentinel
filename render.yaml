@@ -1,0 +1,27 @@
+# Render Blueprint: free web service for Gecko Sentinel.
+# In the Render dashboard, enter COINGECKO_API_KEY yourself (sync: false = never stored in the repo).
+services:
+  - type: web
+    name: gecko-sentinel
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_API_TIER
+        value: pro
+      - key: DEMO_WALLET
+        value: HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj
+      - key: RATE_LIMIT_PER_IP
+        value: "5"
+      - key: RATE_LIMIT_WINDOW_MIN
+        value: "10"
+      - key: DAILY_SCAN_CAP
+        value: "300"
+      - key: SCAN_CACHE_MIN
+        value: "5"

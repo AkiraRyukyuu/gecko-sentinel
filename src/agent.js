@@ -84,7 +84,7 @@ export async function runScan({ wallet, watchlist }, progress = () => {}) {
   for (const w of watch) {
     const ex = selected.find((t) => t.mint === w.mint);
     if (ex) ex.inWatchlist = true;
-    else if (tokenData.get(w.mint)) selected.push({ mint: w.mint, amount: 0, valueUsd: 0, inWallet: false, inWatchlist: true });
+    else if (tokenData.get(w.mint) && selected.length < config.maxWalletTokens + config.limits.maxWatchlist) selected.push({ mint: w.mint, amount: 0, valueUsd: 0, inWallet: false, inWatchlist: true });
   }
 
   // 4) Base fields from the multi-token endpoint
@@ -119,7 +119,7 @@ export async function runScan({ wallet, watchlist }, progress = () => {}) {
   }
 
   // 5) Deep analysis: info (security + holders), pools, OHLCV, large trades
-  const deep = selected.slice(0, Math.max(config.cg.deepTokens, 0));
+  const deep = selected.slice(0, Math.max(Math.min(config.cg.deepTokens, 10), 0));
   const deepSet = new Set(deep.map((t) => t.mint));
   let i = 0;
   for (const tok of deep) {

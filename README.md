@@ -99,6 +99,45 @@ The key is only read from the environment, sent as a header, and never logged, r
 
 **Attribution**: market and onchain data is provided by CoinGecko API. The app footer and post images carry "Data by Coingecko API".
 
+## Deploy (Render, free web service)
+
+The repo ships a Render Blueprint (`render.yaml`). Two ways to deploy:
+
+1. **Blueprint**: Render dashboard → **New → Blueprint** → pick this repo → Render reads `render.yaml`.
+2. **Manual**: **New → Web Service** → pick this repo → Runtime **Node**, Build command `npm install`, Start command `npm start`, Health check path `/healthz`, instance type **Free**.
+
+In either case, set the secret in the Render dashboard under **Environment**:
+
+| Variable | Value |
+|---|---|
+| `COINGECKO_API_KEY` | your CoinGecko API key (entered in the dashboard only, never in the repo) |
+| `COINGECKO_API_TIER` | `pro` |
+| `DEMO_WALLET` | `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` (pre-filled in the UI so visitors can hit one button) |
+
+The server reads `PORT` from the environment (Render sets it) and binds `0.0.0.0`. `GET /healthz` returns `{ "ok": true }`.
+
+### Public-demo protection for the API key
+
+| Protection | Default | Env override |
+|---|---|---|
+| Per-IP scan limit | 5 scans per IP per 10 min | `RATE_LIMIT_PER_IP`, `RATE_LIMIT_WINDOW_MIN` |
+| Global daily scan cap | 300 scans per UTC day | `DAILY_SCAN_CAP` |
+| Scan-result cache per wallet + watchlist | 5 min (cached results don't count toward the limits) | `SCAN_CACHE_MIN` |
+| Same scan already running | joins the running job instead of starting another | – |
+| Concurrent scans | 3 | `MAX_CONCURRENT_SCANS` |
+| Wallet tokens analysed | top 10 by value | `MAX_WALLET_TOKENS` |
+| Watchlist size | 5 | `MAX_WATCHLIST` |
+
+- When a limit is hit the UI shows a friendly message (HTTP 429 with `Retry-After`).
+- The wallet must be a valid Solana address (base58 that decodes to 32 bytes). Watchlist items must be known symbols or valid mints.
+- The server never proxies arbitrary URLs. Upstream hosts are fixed in code, and the request body is capped at 4 KB.
+- The API key is only read from the environment and sent as a request header. It is never logged, and any error text is scrubbed before it reaches a client.
+- The devnet "Sign alert snapshot" runs in the visitor's browser with the visitor's own Phantom wallet.
+
+Limits are kept in memory, so they reset when a free instance restarts or spins down.
+
+License: MIT (see `LICENSE`).
+
 ## Project layout
 
 ```
@@ -106,6 +145,9 @@ server.js            HTTP server + JSON API (POST /api/scan, GET /api/scan/:id, 
 src/config.js        env loading, modes, known token mints
 src/coingecko.js     CoinGecko client (pro/demo/keyless), rate limiter, cache, endpoint call log
 src/solana.js        wallet holdings via RPC
+src/limits.js        per-IP + daily scan limits, scan-result cache
+src/base58.js        strict Solana address validation (base58, 32 bytes)
+render.yaml          Render Blueprint (free web service)
 src/agent.js         the scan pipeline
 src/rules.js         alert rules
 src/summarizer.js    template summarizer + optional LLM hook

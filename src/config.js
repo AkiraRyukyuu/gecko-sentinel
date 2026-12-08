@@ -49,7 +49,7 @@ export const config = {
   watchlist: env('WATCHLIST', 'JUP,BONK,WIF').split(',').map((s) => s.trim()).filter(Boolean),
   demoWallet: env('DEMO_WALLET', 'HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj').trim(),
   minPositionUsd: num('MIN_POSITION_USD', 0.1),
-  maxWalletTokens: num('MAX_WALLET_TOKENS', 8),
+  maxWalletTokens: num('MAX_WALLET_TOKENS', 10),
   whaleTradeUsd: num('WHALE_TRADE_USD', 5000),
   llm: {
     key: env('OPENAI_API_KEY', ''),
@@ -58,6 +58,14 @@ export const config = {
   },
   telegram: { token: env('TELEGRAM_BOT_TOKEN', ''), chat: env('TELEGRAM_CHAT_ID', '') },
   dataDir: path.join(ROOT, 'data'),
+  limits: {
+    perIpScans: num('RATE_LIMIT_PER_IP', 5),
+    perIpWindowMs: num('RATE_LIMIT_WINDOW_MIN', 10) * 60_000,
+    dailyScans: num('DAILY_SCAN_CAP', 300),
+    scanCacheMs: num('SCAN_CACHE_MIN', 5) * 60_000,
+    maxConcurrentScans: num('MAX_CONCURRENT_SCANS', 3),
+    maxWatchlist: num('MAX_WATCHLIST', 5),
+  },
 };
 
 // Known Solana tokens for the watchlist (symbol -> mint).

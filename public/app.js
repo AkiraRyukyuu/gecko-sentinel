@@ -132,11 +132,18 @@ async function scan() {
   const watchlist = $('#watch').value.split(/[\s,]+/).filter(Boolean);
   $('#scan').disabled = true;
   $('#progress').classList.remove('hidden');
+  $('#bar').style.width = '5%';
+  $('#pmsg').textContent = 'Scanning with CoinGecko data… usually 10–20 seconds';
   try {
     const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wallet, watchlist }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
-    for (;;) {
+    if (j.status === 'done' && j.result) {
+      // Serverless (Vercel) runs the scan inside the POST and returns the finished result.
+      $('#bar').style.width = '100%';
+      $('#pmsg').textContent = j.progress?.msg || 'Done';
+      render(j.result); window.__last = j.result; prepareSnapshot(j.result);
+    } else for (;;) {
       await new Promise((res) => setTimeout(res, 800));
       const s = await fetch(`/api/scan/${j.id}`).then((x) => x.json());
       $('#bar').style.width = `${s.progress.pct}%`;

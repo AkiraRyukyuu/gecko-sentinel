@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,7 +58,8 @@ export const config = {
     base: env('OPENAI_BASE_URL', 'https://api.openai.com/v1').replace(/\/$/, ''),
   },
   telegram: { token: env('TELEGRAM_BOT_TOKEN', ''), chat: env('TELEGRAM_CHAT_ID', '') },
-  dataDir: path.join(ROOT, 'data'),
+  // Serverless (Vercel) has a read-only bundle; only /tmp is writable there.
+  dataDir: env('DATA_DIR', '') || (process.env.VERCEL ? path.join(os.tmpdir(), 'gecko-sentinel-data') : path.join(ROOT, 'data')),
   limits: {
     perIpScans: num('RATE_LIMIT_PER_IP', 5),
     perIpWindowMs: num('RATE_LIMIT_WINDOW_MIN', 10) * 60_000,

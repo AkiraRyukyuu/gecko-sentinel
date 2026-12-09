@@ -1,5 +1,5 @@
 // Public-demo protection for the CoinGecko key: per-IP scan limit, global daily scan cap,
-// and a short per-request result cache. In-memory only (fine for a single Render instance).
+// and a short per-request result cache. In-memory only (fine for a single long-running instance; per-instance on serverless like Vercel).
 import { config } from './config.js';
 
 const ipHits = new Map();     // ip -> [timestamps]
@@ -10,6 +10,9 @@ const utcDay = () => new Date().toISOString().slice(0, 10);
 const mins = (ms) => Math.max(1, Math.ceil(ms / 60_000));
 
 export function clientIp(req) {
+  // On Vercel this header is set by the platform and can't be spoofed by the client.
+  const vercel = req.headers['x-vercel-forwarded-for'];
+  if (typeof vercel === 'string' && vercel.trim()) return vercel.split(',')[0].trim();
   const cf = req.headers['cf-connecting-ip'];
   if (typeof cf === 'string' && cf.trim()) return cf.trim();
   const xff = req.headers['x-forwarded-for'];

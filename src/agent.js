@@ -25,7 +25,8 @@ const dp = (v, src) => (v === null || v === undefined || Number.isNaN(v) ? null 
 const SNAP_FILE = () => path.join(config.dataDir, 'snapshots.json');
 const FEED_FILE = () => path.join(config.dataDir, 'alerts.json');
 const readJson = (file, d) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return d; } };
-const writeJson = (file, obj) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(obj, null, 2)); };
+// Snapshot/feed persistence is best effort: a read-only filesystem must never fail a scan.
+const writeJson = (file, obj) => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(obj, null, 2)); } catch { /* ignore */ } };
 
 export function resolveWatchlist(list) {
   return list.map((s) => s.trim()).filter(Boolean).map((s) => {

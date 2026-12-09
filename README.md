@@ -116,6 +116,33 @@ In either case, set the secret in the Render dashboard under **Environment**:
 
 The server reads `PORT` from the environment (Render sets it) and binds `0.0.0.0`. `GET /healthz` returns `{ "ok": true }`.
 
+## Deploy on Vercel (Hobby, free, no card)
+
+1. Vercel dashboard → **Add New… → Project** → import `AkiraRyukyuu/gecko-sentinel` from GitHub.
+2. **Framework Preset: Other**. Root Directory: repo root (`./`). Leave Build Command, Output Directory and Install Command on their defaults (no build step is needed; the UI in `public/` is served statically and `api/index.js` becomes one Node.js serverless function, served at `/api`).
+3. Under **Environment Variables**, add:
+
+| Variable | Value |
+|---|---|
+| `COINGECKO_API_KEY` | your CoinGecko API key (entered in the dashboard only, never in the repo) |
+| `COINGECKO_API_TIER` | `pro` |
+| `DEMO_WALLET` | `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` |
+
+4. **Deploy**. The app is served at `https://<project>.vercel.app`.
+
+How it maps (`vercel.json`):
+
+| URL | Served by |
+|---|---|
+| `/`, `/app.js`, `/style.css`, … | static files from `public/` (CDN) |
+| `POST /api/scan`, `GET /api/scan/:id`, `GET /api/status`, `GET /api/feed` | `api/index.js` (rewrite `/api/:path*` → `/api?__gs_path=/api/:path*`) |
+| `GET /healthz` | `api/index.js` (rewrite `/healthz` → `/api?__gs_path=/healthz`) |
+
+- The function uses the Node.js runtime (not Edge) and the same request handler as `npm start` (`src/handler.js`). `maxDuration` is 60 s (a scan takes about 10–30 s).
+- **Scan flow on Vercel:** a serverless function can't keep working after it responds, and the UI's next poll could hit another instance. So on Vercel `POST /api/scan` runs the scan inside the request and returns the finished result (`status: "done"` + `result`); the UI renders it directly instead of polling. Locally (`npm start`) nothing changes: `202` + job id, then polling `GET /api/scan/:id` with live progress.
+- Snapshots and the alert feed are written to `/tmp` on Vercel (the bundle is read-only), so they are per-instance and disappear when the instance is recycled. Rules that compare with the previous scan are best effort there.
+- **Limits are in memory, so on Vercel they are per function instance (best effort).** Vercel can run several instances and recycles idle ones, so the per-IP limit (5 / 10 min), the daily cap (300 / UTC day), the 5-minute result cache and the concurrency cap (3) apply per instance, not globally. All other hardening (strict base58 wallet validation, top 10 wallet tokens, 5 watchlist tokens, 4 KB body cap, key scrubbed from errors) is unchanged.
+
 ### Public-demo protection for the API key
 
 | Protection | Default | Env override |
@@ -134,14 +161,17 @@ The server reads `PORT` from the environment (Render sets it) and binds `0.0.0.0
 - The API key is only read from the environment and sent as a request header. It is never logged, and any error text is scrubbed before it reaches a client.
 - The devnet "Sign alert snapshot" runs in the visitor's browser with the visitor's own Phantom wallet.
 
-Limits are kept in memory, so they reset when a free instance restarts or spins down.
+Limits are kept in memory, so they reset when a free instance restarts or spins down (on Vercel they are also per function instance, see above).
 
 License: MIT (see `LICENSE`).
 
 ## Project layout
 
 ```
-server.js            HTTP server + JSON API (POST /api/scan, GET /api/scan/:id, /api/feed, /api/status)
+server.js            local Node HTTP server (npm start); delegates to src/handler.js
+src/handler.js       shared request handler: static UI + JSON API (POST /api/scan, GET /api/scan/:id, /api/feed, /api/status, /healthz)
+api/index.js         Vercel serverless function (Node.js runtime) using src/handler.js
+vercel.json          Vercel rewrites (/api/*, /healthz -> api/index.js) + maxDuration
 src/config.js        env loading, modes, known token mints
 src/coingecko.js     CoinGecko client (pro/demo/keyless), rate limiter, cache, endpoint call log
 src/solana.js        wallet holdings via RPC

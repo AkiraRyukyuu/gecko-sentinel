@@ -16,7 +16,7 @@ services:
       - key: COINGECKO_API_TIER
         value: pro
       - key: DEMO_WALLET
-        value: HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj
+        value: oRC11nW8LAy2ynYgkef76nnpUCfsZdevQYj2zUrBVXF
       - key: RATE_LIMIT_PER_IP
         value: "5"
       - key: RATE_LIMIT_WINDOW_MIN

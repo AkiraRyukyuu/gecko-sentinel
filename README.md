@@ -67,7 +67,7 @@ npm run first-call                      # regenerates docs/first-api-call.md
 npm install && npm run screenshots -- <wallet>   # headless Chrome screenshots -> screenshots/
 ```
 
-Open `http://localhost:8787/?autorun=1` to scan the default demo wallet straight away (`?wallet=<address>` overrides it). Default demo wallet: `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` (public address, pre-filled in the UI; change via `DEMO_WALLET`).
+Open `http://localhost:8787/?autorun=1` to scan the default demo wallet straight away (`?wallet=<address>` overrides it). Default demo wallet: `oRC11nW8LAy2ynYgkef76nnpUCfsZdevQYj2zUrBVXF` (public address, pre-filled in the UI; change via `DEMO_WALLET`).
 
 ### API modes
 
@@ -112,7 +112,7 @@ In either case, set the secret in the Render dashboard under **Environment**:
 |---|---|
 | `COINGECKO_API_KEY` | your CoinGecko API key (entered in the dashboard only, never in the repo) |
 | `COINGECKO_API_TIER` | `pro` |
-| `DEMO_WALLET` | `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` (pre-filled in the UI so visitors can hit one button) |
+| `DEMO_WALLET` | `oRC11nW8LAy2ynYgkef76nnpUCfsZdevQYj2zUrBVXF` (pre-filled in the UI so visitors can hit one button) |
 
 The server reads `PORT` from the environment (Render sets it) and binds `0.0.0.0`. `GET /healthz` returns `{ "ok": true }`.
 
@@ -126,7 +126,7 @@ The server reads `PORT` from the environment (Render sets it) and binds `0.0.0.0
 |---|---|
 | `COINGECKO_API_KEY` | your CoinGecko API key (entered in the dashboard only, never in the repo) |
 | `COINGECKO_API_TIER` | `pro` |
-| `DEMO_WALLET` | `HuE8EMigM33DSWTF8FYAWmLbVR86KKMXVfoKQDisseZj` |
+| `DEMO_WALLET` | `oRC11nW8LAy2ynYgkef76nnpUCfsZdevQYj2zUrBVXF` |
 
 4. **Deploy**. The app is served at `https://<project>.vercel.app`.
 
